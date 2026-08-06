@@ -60,7 +60,14 @@ export const useChat = create<ChatState>((set, get) => ({
     set({ providersLoading: true });
     try {
       const res = await fetch("/api/providers");
-      const providers = (await res.json()) as Provider[];
+      const json = await res.json();
+      // Endpoint returns { providers: [...] }; be defensive in case the shape
+      // ever changes so a malformed response can never crash the UI.
+      const providers = Array.isArray(json)
+        ? json
+        : Array.isArray(json?.providers)
+          ? json.providers
+          : [];
       set({ providers, providersLoading: false });
     } catch {
       set({ providersLoading: false });
