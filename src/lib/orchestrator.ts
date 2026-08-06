@@ -38,7 +38,6 @@ export type StreamEvent =
   | {
       type: "end";
       messageId: string;
-      fellBack?: boolean;
       usage?: {
         inputTokens: number;
         outputTokens: number;
@@ -126,25 +125,25 @@ export async function runOrchestration(
     return;
   }
 
-  // The synthesizer is the most "balanced" agent by default (lowest temperature
-  // tends to integrate others well); fall back to the first.
+  // The synthesizer is whichever agent's role calls for it; else the coolest head.
   const synthesizer =
-    active.find((p) => p.id === "sim-meridian") ??
-    [...active].sort((a, b) => a.temperature - b.temperature)[0];
+    active.find(
+      (p) => /synth/i.test(p.name) || /synth/i.test(p.tagline),
+    ) ?? [...active].sort((a, b) => a.temperature - b.temperature)[0];
   const proposers = active.filter((p) => p.id !== synthesizer.id);
   const cast = proposers.length > 0 ? proposers : active;
 
   const localHistory: ChatMessage[] = [...history];
 
-  /* ---------------------------- Phase 1: proposals ----------------------- */
-  emit({
-    type: "phase",
-    phase: "proposals",
-    label: `${cast.length} agent${cast.length === 1 ? "" : "s"} opening the discussion`,
-  });
-
-  for (const provider of cast) {
-    if (signal?.aborted) return finish(emit);
+  /** Run one agent turn. On a real error, surface it honestly and continue. */
+  async function runTurn(
+    provider: Provider,
+    system: string,
+    instruction: string,
+    phase: string,
+    kind: AgentKind,
+  ): Promise<boolean> {
+    if (signal?.aborted) return false;
     const messageId = nanoid();
     emit({
       type: "start",
@@ -152,36 +151,76 @@ export async function runOrchestration(
       providerId: provider.id,
       providerName: provider.name,
       providerColor: provider.color,
-      phase: "proposal",
-      kind: "proposer",
+      phase,
+      kind,
     });
 
-    const { result, usage } = await generate({
-      provider,
-      system: PROPOSER_SYSTEM(provider),
-      messages: buildTurns(task, localHistory, "Open with your proposed approach."),
-      signal,
-    });
-
-    if (result.reasoning) {
-      emit({ type: "reasoning", messageId, text: result.reasoning });
+    let content = "";
+    let reasoning: string | undefined;
+    let usage;
+    let ok = true;
+    try {
+      const out = await generate({
+        provider,
+        system,
+        messages: buildTurns(task, localHistory, instruction),
+        signal,
+      });
+      ({ result: { content, reasoning }, usage } = {
+        result: out.result,
+        usage: out.usage,
+      });
+    } catch (err) {
+      ok = false;
+      const reason = (err as Error)?.name?.includes("Timeout")
+        ? "timed out"
+        : (err as Error).message;
+      content = `⚠️ ${provider.name} couldn't respond: ${reason}`;
     }
-    await streamText(messageId, result.content, emit, signal);
 
-    const msg: ChatMessage = {
+    if (reasoning) emit({ type: "reasoning", messageId, text: reasoning });
+    await streamText(messageId, content, emit, signal);
+
+    localHistory.push({
       id: messageId,
       role: "assistant",
       providerId: provider.id,
       providerName: provider.name,
       providerColor: provider.color,
-      phase: "proposal",
-      kind: "proposer",
-      content: result.content,
-      reasoning: result.reasoning,
+      phase,
+      kind,
+      content,
+      reasoning,
       createdAt: Date.now(),
-    };
-    localHistory.push(msg);
-    emit({ type: "end", messageId, fellBack: result.fellBack, usage });
+    });
+    emit({
+      type: "end",
+      messageId,
+      usage: usage ?? {
+        inputTokens: 0,
+        outputTokens: 0,
+        costUsd: 0,
+        errors: ok ? 0 : 1,
+      },
+    });
+    return ok;
+  }
+
+  /* ---------------------------- Phase 1: proposals ----------------------- */
+  emit({
+    type: "phase",
+    phase: "proposals",
+    label: `${cast.length} agent${cast.length === 1 ? "" : "s"} opening the discussion`,
+  });
+  for (const provider of cast) {
+    if (signal?.aborted) return finish(emit);
+    await runTurn(
+      provider,
+      PROPOSER_SYSTEM(provider),
+      "Open with your proposed approach.",
+      "proposal",
+      "proposer",
+    );
   }
 
   /* --------------------------- Phase 2: discussion ----------------------- */
@@ -193,43 +232,13 @@ export async function runOrchestration(
     });
     for (const provider of active) {
       if (signal?.aborted) return finish(emit);
-      const messageId = nanoid();
-      emit({
-        type: "start",
-        messageId,
-        providerId: provider.id,
-        providerName: provider.name,
-        providerColor: provider.color,
-        phase: `discussion · r${r + 1}`,
-        kind: "critic",
-      });
-      const { result, usage } = await generate({
+      await runTurn(
         provider,
-        system: CRITIC_SYSTEM(provider),
-        messages: buildTurns(
-          task,
-          localHistory,
-          "React to your teammates and push toward a decision.",
-        ),
-        signal,
-      });
-      if (result.reasoning) {
-        emit({ type: "reasoning", messageId, text: result.reasoning });
-      }
-      await streamText(messageId, result.content, emit, signal);
-      localHistory.push({
-        id: messageId,
-        role: "assistant",
-        providerId: provider.id,
-        providerName: provider.name,
-        providerColor: provider.color,
-        phase: `discussion · r${r + 1}`,
-        kind: "critic",
-        content: result.content,
-        reasoning: result.reasoning,
-        createdAt: Date.now(),
-      });
-      emit({ type: "end", messageId, fellBack: result.fellBack, usage });
+        CRITIC_SYSTEM(provider),
+        "React to your teammates and push toward a decision.",
+        `discussion · r${r + 1}`,
+        "critic",
+      );
     }
   }
 
@@ -240,36 +249,18 @@ export async function runOrchestration(
     label: `${synthesizer.name} synthesizing the team's verdict`,
   });
   if (!signal?.aborted) {
-    const messageId = nanoid();
-    emit({
-      type: "start",
-      messageId,
-      providerId: synthesizer.id,
-      providerName: synthesizer.name,
-      providerColor: synthesizer.color,
-      phase: "synthesis",
-      kind: "synthesizer",
-    });
-    const { result, usage } = await generate({
-      provider: synthesizer,
-      system: SYNTH_SYSTEM(synthesizer),
-      messages: buildTurns(
-        task,
-        localHistory,
-        "Deliver the final, reconciled answer and confirm the implementation is attached.",
-      ),
-      signal,
-    });
-    if (result.reasoning) {
-      emit({ type: "reasoning", messageId, text: result.reasoning });
+    const synthOk = await runTurn(
+      synthesizer,
+      SYNTH_SYSTEM(synthesizer),
+      "Deliver the final, reconciled answer and confirm the implementation is attached.",
+      "synthesis",
+      "synthesizer",
+    );
+    // Attach the team's implementation artifact to the synthesis message.
+    if (synthOk) {
+      const last = localHistory[localHistory.length - 1];
+      if (last) emit({ type: "artifact", messageId: last.id, artifact: synthesizeArtifact(task, active) });
     }
-    await streamText(messageId, result.content, emit, signal);
-
-    // Attach a concrete implementation artifact to the synthesis.
-    const artifact = synthesizeArtifact(task, active);
-    emit({ type: "artifact", messageId, artifact });
-
-    emit({ type: "end", messageId, fellBack: result.fellBack, usage });
   }
 
   emit({ type: "done" });

@@ -11,41 +11,66 @@ import { Provider, StoreShape, UsageStat } from "./types";
 const DATA_DIR = path.join(process.cwd(), "data");
 const STORE_FILE = path.join(DATA_DIR, "store.json");
 
-const DEFAULT_PROVIDERS: Provider[] = [
+/**
+ * Real-mode default team. Three Google Gemini members, one per key supplied via
+ * environment. If the keys aren't present, the team starts empty and you add
+ * members in Admin. (No simulation fallback in real mode.)
+ */
+type MemberDef = {
+  key?: string;
+  name: string;
+  model: string;
+  color: string;
+  tagline: string;
+  temperature: number;
+};
+
+const MEMBER_DEFS: MemberDef[] = [
   {
-    id: "sim-aurora",
-    name: "Aurora",
-    type: "simulated",
-    model: "aurora-research-1",
+    name: "Atlas",
+    model: "gemini-2.5-pro",
+    color: "#4285F4",
+    tagline: "Synthesizer — reconciles the team into one decisive answer",
+    temperature: 0.4,
+  },
+  {
+    name: "Nova",
+    model: "gemini-2.5-flash",
     color: "#8b5cf6",
-    tagline: "Creative synthesist — proposes bold approaches",
-    enabled: true,
-    temperature: 0.9,
-    createdAt: Date.now(),
+    tagline: "Architect — designs robust structure and owns the contract",
+    temperature: 0.6,
   },
   {
-    id: "sim-meridian",
-    name: "Meridian",
-    type: "simulated",
-    model: "meridian-architect-1",
-    color: "#22d3ee",
-    tagline: "Systems architect — designs robust structure",
-    enabled: true,
-    temperature: 0.5,
-    createdAt: Date.now(),
-  },
-  {
-    id: "sim-vanguard",
-    name: "Vanguard",
-    type: "simulated",
-    model: "vanguard-critic-1",
+    name: "Echo",
+    model: "gemini-2.0-flash",
     color: "#f97316",
-    tagline: "Senior critic — finds edge cases & risks",
-    enabled: true,
+    tagline: "Critic — finds edge cases, risks, and weak assumptions",
     temperature: 0.3,
-    createdAt: Date.now(),
   },
 ];
+
+const ENV_KEYS = [
+  process.env.GEMINI_API_KEY_1,
+  process.env.GEMINI_API_KEY_2,
+  process.env.GEMINI_API_KEY_3,
+];
+
+function defaultProviders(): Provider[] {
+  const now = Date.now();
+  return MEMBER_DEFS.map((def, i) => ({
+    id: `gemini-${i + 1}`,
+    name: def.name,
+    type: "gemini" as const,
+    model: def.model,
+    apiKey: ENV_KEYS[i],
+    baseUrl: undefined,
+    color: def.color,
+    tagline: def.tagline,
+    enabled: Boolean(ENV_KEYS[i]),
+    temperature: def.temperature,
+    createdAt: now,
+  })).filter((p) => p.apiKey);
+}
 
 function emptyStore(): StoreShape {
   return { providers: [], usage: {} };
@@ -87,9 +112,9 @@ async function load(): Promise<StoreShape> {
     const raw = await fs.readFile(STORE_FILE, "utf8");
     cache = { ...emptyStore(), ...(JSON.parse(raw) as StoreShape) };
   } catch {
-    // First boot — seed defaults.
+    // First boot — seed defaults from environment.
     const seeded = emptyStore();
-    seeded.providers = DEFAULT_PROVIDERS.map((p) => ({ ...p }));
+    seeded.providers = defaultProviders();
     for (const p of seeded.providers) ensureUsage(seeded, p.id);
     cache = seeded;
     await persist(seeded);

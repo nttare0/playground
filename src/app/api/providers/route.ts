@@ -49,13 +49,7 @@ function validate(b: Record<string, unknown>): string[] {
   const e: string[] = [];
   if (!b.name || typeof b.name !== "string" || !b.name.trim())
     e.push("Name is required.");
-  const allowed = [
-    "claude",
-    "openai",
-    "gemini",
-    "openai-compatible",
-    "simulated",
-  ];
+  const allowed = ["claude", "openai", "gemini", "openai-compatible"];
   if (!allowed.includes(b.type as string)) e.push("Invalid provider type.");
   return e;
 }

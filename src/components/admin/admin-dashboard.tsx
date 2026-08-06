@@ -330,9 +330,6 @@ function LoginGate({ onSuccess }: { onSuccess: () => void }) {
           <Button type="submit" className="mt-3 w-full" disabled={loading}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sign in"}
           </Button>
-          <p className="mt-4 text-center text-[11px] text-mute">
-            Demo password: <code className="rounded bg-surface-soft px-1 py-0.5 font-mono text-charcoal">admin</code>
-          </p>
         </form>
       </main>
     </div>

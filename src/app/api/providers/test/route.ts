@@ -52,7 +52,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       reply: result.content.slice(0, 120),
-      fellBack: Boolean(result.fellBack),
       latencyMs: Date.now() - start,
       usage,
     });

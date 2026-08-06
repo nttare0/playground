@@ -16,10 +16,9 @@ const COLORS = [
 ];
 
 const TYPE_OPTIONS: { value: ProviderType; label: string }[] = [
-  { value: "simulated", label: "Simulated (no key)" },
-  { value: "claude", label: "Claude (Anthropic)" },
-  { value: "openai", label: "OpenAI" },
   { value: "gemini", label: "Google Gemini" },
+  { value: "openai", label: "OpenAI" },
+  { value: "claude", label: "Claude (Anthropic)" },
   { value: "openai-compatible", label: "OpenAI-compatible" },
 ];
 
@@ -45,7 +44,7 @@ export function ProviderForm({
 }) {
   const editing = Boolean(provider);
   const [name, setName] = useState("");
-  const [type, setType] = useState<ProviderType>("simulated");
+  const [type, setType] = useState<ProviderType>("gemini");
   const [model, setModel] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
@@ -63,7 +62,7 @@ export function ProviderForm({
   useEffect(() => {
     if (!open) return;
     setName(provider?.name ?? "");
-    setType((provider?.type as ProviderType) ?? "simulated");
+    setType((provider?.type as ProviderType) ?? "gemini");
     setModel(provider?.model ?? "");
     setApiKey("");
     setBaseUrl(provider?.baseUrl ?? "");
@@ -89,6 +88,9 @@ export function ProviderForm({
     setSaving(true);
     setError(null);
     try {
+      if (!editing && !apiKey.trim()) {
+        throw new Error("An API key is required to add a model.");
+      }
       const body: Record<string, unknown> = {
         name,
         type,
@@ -139,9 +141,7 @@ export function ProviderForm({
       if (j.ok) {
         setTestResult({
           ok: true,
-          msg: j.fellBack
-            ? `Reached, but fell back to simulator. (${j.latencyMs}ms)`
-            : `Connected — reply: "${j.reply}" (${j.latencyMs}ms)`,
+          msg: `Connected — reply: "${j.reply}" (${j.latencyMs}ms)`,
         });
       } else {
         setTestResult({ ok: false, msg: j.error || "Connection failed" });

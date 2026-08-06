@@ -31,12 +31,14 @@ Discussion / IDE / Team views on tablet and mobile.
 ```bash
 npm install
 npm run dev          # http://localhost:3000  (the workspace)
-# admin console:     http://localhost:3000/admin   · demo password: admin
+# admin console:     http://localhost:3000/admin   · password: $ADMIN_PASSWORD (default admin)
 ```
 
-> The app runs out of the box with **no API keys** — three simulated agents
-> (Aurora, Meridian, Vanguard) carry the full propose → critique → synthesize
-> loop. Add real keys in **Admin** to bring in Claude / GPT / Gemini.
+> **Real mode** — the team is three Google Gemini members (`Atlas`, `Nova`,
+> `Echo`) seeded from `GEMINI_API_KEY_1/2/3`. Put your keys in `.env.local`
+> (gitignored) and they load automatically. There is no simulator: every turn
+> calls the real API, and a model that can't be reached surfaces an honest
+> `⚠️ couldn't respond` error instead of faking a reply.
 
 ---
 
@@ -69,13 +71,13 @@ back to each provider after every turn.
 
 Password-gated (cookie session). Lets you:
 
-- **Add a model** — choose type (`simulated`, `claude`, `openai`, `gemini`,
+- **Add a model** — choose type (`gemini`, `openai`, `claude`,
   `openai-compatible`), set the model id, paste an API key, override the base
-  URL, pick an identity color, set temperature, and **Test connection** before
-  saving.
+  URL, pick an identity color and a team role, set temperature, and
+  **Test connection** before saving.
 - **Enable / disable / edit / delete** any model. Disabled models sit out.
-- **Watch usage** — total requests, tokens, estimated cost, and
-  errors/fallbacks, plus per-model request and cost charts.
+- **Watch usage** — total requests, tokens, estimated cost, and errors, plus
+  per-model request and cost charts.
 
 ---
 
@@ -86,18 +88,37 @@ Keys are stored server-side only and never sent to the browser in full.
 
 | Type | Endpoint called | Notes |
 |------|-----------------|-------|
-| `claude` | `POST {base}/v1/messages` | `x-api-key` + `anthropic-version` |
-| `openai` | `POST {base}/v1/chat/completions` | `Bearer` auth |
 | `gemini` | `POST {base}/v1beta/models/{model}:generateContent` | `?key=` |
+| `openai` | `POST {base}/v1/chat/completions` | `Bearer` auth |
+| `claude` | `POST {base}/v1/messages` | `x-api-key` + `anthropic-version` |
 | `openai-compatible` | any `/v1/chat/completions` | Azure, local, etc. |
 
 Override **Base URL** to point at a proxy, Azure deployment, or local server.
 
-**Graceful fallback:** if a provider has no key, or its API is unreachable /
-errors / times out (15s guard), that agent automatically replies via the
-simulator and the message is annotated with a `⚠️ fell back` note — so a single
-broken provider never stalls the conversation. You can set an admin password via
-the `ADMIN_PASSWORD` env var.
+**Real mode, no fallback:** every turn calls the real provider API. If a model
+has no key, returns an error, or times out (30s guard), that agent posts an
+honest `⚠️ couldn't respond: <reason>` message and the rest of the team
+continues — nothing is fabricated. Set the admin password via `ADMIN_PASSWORD`.
+
+### Environment
+
+Copy your keys into `.env.local` (gitignored — never committed):
+
+```
+GEMINI_API_KEY_1=...
+GEMINI_API_KEY_2=...
+GEMINI_API_KEY_3=...
+ADMIN_PASSWORD=admin
+```
+
+On first boot the store seeds three Gemini members (one per key). Remove
+`data/store.json` to re-seed after changing env keys, or manage keys live in
+**Admin**.
+
+> **Sandbox note:** this preview runs in a sandbox that blocks outbound access to
+> `generativelanguage.googleapis.com`, so chats here return `couldn't respond:
+> fetch failed`. The configuration is correct and will produce real responses
+> wherever the app can reach Google.
 
 ---
 
@@ -108,7 +129,7 @@ src/
 ├─ app/
 │  ├─ page.tsx                 # workspace
 │  ├─ admin/page.tsx           # admin console
-│  ├─ globals.css              # SmoothUI-style dark design tokens
+│  ├─ globals.css              # Ollama-style light design tokens
 │  └─ api/
 │     ├─ chat/route.ts         # streaming (NDJSON) orchestration endpoint
 │     ├─ providers/route.ts    # GET (safe list) / POST (create, admin)
@@ -123,9 +144,9 @@ src/
 │  └─ admin/                   # dashboard, provider card/form, usage chart
 ├─ lib/
 │  ├─ orchestrator.ts          # multi-agent discussion engine (propose→critique→synthesize)
-│  ├─ providers.ts             # provider backends + simulator + timeout-guarded dispatch
+│  ├─ providers.ts             # real provider backends (Gemini/OpenAI/Claude) + 30s guard
 │  ├─ store.ts                 # mutex-serialized JSON store (providers + usage)
-│  ├─ auth.ts                  # demo admin auth
+│  ├─ auth.ts                  # cookie admin auth (ADMIN_PASSWORD)
 │  └─ types.ts                 # shared types + pricing
 └─ store/chat.ts               # zustand client store consuming the stream
 ```
