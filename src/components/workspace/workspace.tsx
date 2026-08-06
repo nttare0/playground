@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MessageSquare, PanelRight, Users } from "lucide-react";
+import { MessageSquare, Terminal, Users } from "lucide-react";
 import { Header } from "./header";
 import { AgentsPanel } from "./agents-panel";
 import { ChatPanel } from "./chat-panel";
@@ -26,12 +26,12 @@ export function Workspace() {
     .slice(0, 4);
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex h-[100dvh] flex-col">
       <Header
         right={
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {activeAvatars.length > 0 && (
-              <div className="flex items-center -space-x-2">
+              <div className="hidden items-center -space-x-2 sm:flex">
                 {activeAvatars.map((p) => (
                   <AgentAvatar
                     key={p.id}
@@ -39,70 +39,72 @@ export function Workspace() {
                     color={p.color}
                     state="streaming"
                     size={26}
-                    className="ring-2 ring-background"
+                    className="ring-2 ring-canvas"
                   />
                 ))}
               </div>
             )}
             <span
               className={
-                "hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex " +
+                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium " +
                 (isStreaming
-                  ? "bg-primary/15 text-primary"
-                  : "bg-secondary text-muted-foreground")
+                  ? "bg-ink text-canvas"
+                  : "border border-hairline bg-surface-soft text-charcoal")
               }
             >
               <span
                 className={
                   "h-1.5 w-1.5 rounded-full " +
-                  (isStreaming ? "animate-pulse bg-primary" : "bg-muted-foreground")
+                  (isStreaming ? "animate-pulse bg-canvas" : "bg-mute")
                 }
               />
-              {isStreaming ? "Working" : "Ready"}
+              <span className="hidden sm:inline">
+                {isStreaming ? "Working" : "Ready"}
+              </span>
             </span>
           </div>
         }
       />
 
-      {/* Desktop: three-pane IDE layout */}
-      <main className="hidden min-h-0 flex-1 gap-px bg-border lg:flex">
-        <section className="w-64 shrink-0 bg-background">
+      {/* Desktop: three-pane IDE layout (≥1024px) */}
+      <main className="hidden min-h-0 flex-1 gap-px bg-hairline lg:flex">
+        <section className="w-64 shrink-0 bg-canvas xl:w-72">
           <AgentsPanel />
         </section>
-        <section className="min-w-0 flex-1 bg-background">
+        <section className="min-w-0 flex-1 bg-canvas">
           <ChatPanel />
         </section>
-        <section className="min-w-0 flex-[1.15] bg-background">
+        <section className="min-w-0 flex-[1.1] bg-canvas">
           <IdePanel />
         </section>
       </main>
 
-      {/* Mobile/tablet: tabbed */}
-      <main className="min-h-0 flex-1 p-2 lg:hidden">
-        <Tabs value={mobileTab} onValueChange={setMobileTab} className="h-full">
-          <TabsList className="mb-2 w-full">
-            <TabsTrigger value="chat" className="flex-1">
-              <MessageSquare className="mr-1.5 h-3.5 w-3.5" /> Chat
+      {/* Tablet & mobile: tabbed (single column) */}
+      <main className="flex min-h-0 flex-1 flex-col p-2 lg:hidden">
+        <Tabs value={mobileTab} onValueChange={setMobileTab} className="flex min-h-0 flex-1 flex-col">
+          <TabsList className="mb-2 self-center">
+            <TabsTrigger value="chat" className="gap-1.5">
+              <MessageSquare className="h-3.5 w-3.5" /> Discussion
             </TabsTrigger>
-            <TabsTrigger value="ide" className="flex-1">
-              <PanelRight className="mr-1.5 h-3.5 w-3.5" /> IDE
+            <TabsTrigger value="ide" className="gap-1.5">
+              <Terminal className="h-3.5 w-3.5" /> IDE
             </TabsTrigger>
-            <TabsTrigger value="agents" className="flex-1">
-              <Users className="mr-1.5 h-3.5 w-3.5" /> Agents
+            <TabsTrigger value="team" className="gap-1.5">
+              <Users className="h-3.5 w-3.5" /> Team
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="chat" className="h-[calc(100vh-9rem)]">
-            <div className="h-full rounded-2xl border border-border bg-background">
+          <TabsContent value="chat" className="min-h-0 flex-1">
+            <div className="h-full overflow-hidden rounded-xl border border-hairline">
               <ChatPanel />
             </div>
           </TabsContent>
-          <TabsContent value="ide" className="h-[calc(100vh-9rem)]">
-            <div className="h-full rounded-2xl border border-border bg-background">
+          <TabsContent value="ide" className="min-h-0 flex-1">
+            <div className="h-full overflow-hidden rounded-xl border border-hairline">
               <IdePanel />
             </div>
           </TabsContent>
-          <TabsContent value="agents" className="h-[calc(100vh-9rem)]">
-            <div className="h-full rounded-2xl border border-border bg-background">
+          <TabsContent value="team" className="min-h-0 flex-1">
+            <div className="h-full overflow-hidden rounded-xl border border-hairline">
               <AgentsPanel />
             </div>
           </TabsContent>

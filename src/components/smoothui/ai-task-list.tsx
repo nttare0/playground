@@ -15,7 +15,6 @@ export interface AITaskListProps {
   className?: string;
 }
 
-/** SmoothUI "AI Task List" — animated plan checklist used by agents. */
 export function AITaskList({ items, className }: AITaskListProps) {
   return (
     <ul className={cn("space-y-1.5", className)}>
@@ -31,9 +30,7 @@ export function AITaskList({ items, className }: AITaskListProps) {
             <TaskIcon status={item.status} />
             <span
               className={cn(
-                item.status === "done"
-                  ? "text-muted-foreground line-through"
-                  : "text-foreground/90",
+                item.status === "done" ? "text-mute line-through" : "text-charcoal",
               )}
             >
               {item.label}
@@ -48,11 +45,10 @@ export function AITaskList({ items, className }: AITaskListProps) {
 function TaskIcon({ status }: { status: AITaskItem["status"] }) {
   if (status === "done")
     return (
-      <span className="grid h-4 w-4 place-items-center rounded-full bg-emerald-500/20 text-emerald-400">
+      <span className="grid h-4 w-4 place-items-center rounded-full bg-ink text-canvas">
         <Check className="h-3 w-3" />
       </span>
     );
-  if (status === "running")
-    return <Loader2 className="h-4 w-4 animate-spin text-amber-400" />;
-  return <CircleDot className="h-4 w-4 text-muted-foreground" />;
+  if (status === "running") return <Loader2 className="h-4 w-4 animate-spin text-charcoal" />;
+  return <CircleDot className="h-4 w-4 text-mute" />;
 }

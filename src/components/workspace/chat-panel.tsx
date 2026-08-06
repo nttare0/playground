@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Eraser, Users } from "lucide-react";
+import { Eraser } from "lucide-react";
 import { AIConversation } from "@/components/smoothui/ai-conversation";
 import { AIPromptInput } from "@/components/smoothui/ai-prompt-input";
 import { AIMessage } from "@/components/smoothui/ai-message";
@@ -23,42 +23,38 @@ export function ChatPanel() {
   const stop = useChat((s) => s.stop);
   const openFile = useChat((s) => s.openFile);
   const reset = useChat((s) => s.reset);
-  const activeAgents = useChat((s) => s.activeAgentIds).length;
+  const providers = useChat((s) => s.providers);
+  const activeCount = useChat((s) => s.activeAgentIds).length;
 
-  // contentKey changes as messages grow or stream → keeps us pinned to bottom.
   const contentKey = useMemo(
     () => [messages.length, messages.reduce((n, m) => n + m.content.length, 0)],
     [messages],
   );
 
   const hasMessages = messages.length > 0;
+  const enabledCount = providers.filter((p) => p.enabled).length;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
-        <div className="flex items-center gap-2 text-sm font-semibold">
-          <Users className="h-4 w-4 text-primary" />
-          Team discussion
-        </div>
+      <div className="flex items-center justify-between border-b border-hairline px-4 py-2.5 sm:px-6">
+        <h2 className="font-display text-sm font-semibold">Team discussion</h2>
         {hasMessages && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={reset}
-            className="text-muted-foreground"
-          >
+          <Button variant="ghost" size="sm" onClick={reset} className="text-body">
             <Eraser className="h-3.5 w-3.5" />
             Clear
           </Button>
         )}
       </div>
 
-      <div className="min-h-0 flex-1 px-4 pt-4">
+      <div className="min-h-0 flex-1 px-4 pt-6 sm:px-6">
         {!hasMessages ? (
-          <EmptyState onPick={(t) => sendTask(t)} />
+          <EmptyState
+            onPick={(t) => sendTask(t)}
+            teamSize={enabledCount}
+          />
         ) : (
           <AIConversation contentKey={contentKey} className="h-full">
-            <div className="space-y-5 pb-4">
+            <div className="space-y-6 pb-6">
               {messages.map((m) => (
                 <AIMessage
                   key={m.id}
@@ -83,55 +79,66 @@ export function ChatPanel() {
       </div>
 
       {error && (
-        <div className="mx-4 mb-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+        <div className="mx-4 mb-2 rounded-xl border border-hairline bg-surface-soft px-3 py-2 text-xs text-ink sm:mx-6">
           {error}
         </div>
       )}
 
-      <div className="p-4 pt-2">
+      <div className="px-4 pb-4 pt-2 sm:px-6">
         <AIPromptInput
           state={isStreaming ? "streaming" : "idle"}
           onSubmit={(v) => sendTask(v)}
           onStop={stop}
-          placeholder="Give the team a task — they'll discuss it and ship code…"
+          placeholder="Give the team a task…"
           maxLength={4000}
         >
-          <div className="flex items-center gap-1.5 rounded-lg border border-border bg-secondary/40 px-2 py-1 text-[11px] text-muted-foreground">
-            <Users className="h-3 w-3" />
-            {activeAgents > 0 ? (
-              <span className="text-primary">{activeAgents} speaking</span>
+          <span className="rounded-full border border-hairline bg-surface-soft px-2.5 py-1 text-[11px] text-charcoal">
+            {activeCount > 0 ? (
+              <span className="text-ink">{activeCount} working</span>
             ) : (
-              <span>all agents respond</span>
+              `${enabledCount} will respond`
             )}
-          </div>
+          </span>
         </AIPromptInput>
-        <p className="mt-2 px-1 text-[11px] text-muted-foreground">
-          Enter sends · Shift+Enter for a new line. Each task triggers a full
-          propose → critique → synthesize round.
+        <p className="mt-2 px-1 text-[11px] text-mute">
+          Enter sends · Shift+Enter for a new line. Each task runs a full propose → critique → synthesize round.
         </p>
       </div>
     </div>
   );
 }
 
-function EmptyState({ onPick }: { onPick: (t: string) => void }) {
+function EmptyState({
+  onPick,
+  teamSize,
+}: {
+  onPick: (t: string) => void;
+  teamSize: number;
+}) {
   return (
-    <div className="flex h-full flex-col items-center justify-center text-center">
+    <div className="flex h-full flex-col items-center justify-center px-2 text-center">
       <div className="max-w-md">
-        <h3 className="text-lg font-semibold tracking-tight">
+        <h3 className="font-display text-display-xl font-semibold tracking-tight text-balance">
           Put a problem in front of the team
         </h3>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          Every enabled agent proposes an approach, then they critique each other
-          and one synthesizes a final answer — with working code written into the
-          IDE on the right.
+        <p className="mt-3 text-[15px] leading-relaxed text-body">
+          {teamSize} {teamSize === 1 ? "agent is" : "agents are"} ready. Each one
+          proposes an approach, they critique one another, and a synthesizer ships
+          the final code into the IDE.
         </p>
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
+
+        <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-hairline bg-surface-soft px-3 py-1.5">
+          <span className="font-mono text-xs text-charcoal">
+            team.run("your task")
+          </span>
+        </div>
+
+        <div className="mt-7 flex flex-wrap justify-center gap-2">
           {SUGGESTIONS.map((s) => (
             <button
               key={s}
               onClick={() => onPick(s)}
-              className="rounded-xl border border-border bg-card/60 px-3 py-2 text-left text-xs text-foreground/80 transition-colors hover:border-primary/40 hover:bg-secondary"
+              className="rounded-full border border-hairline bg-canvas px-3.5 py-2 text-left text-xs text-charcoal transition-colors hover:border-ink hover:text-ink"
             >
               {s}
             </button>

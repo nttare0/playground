@@ -2,17 +2,17 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+/** Neutral pills — no semantic colors; ink/charcoal on surface-soft/canvas. */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors",
+  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary/15 text-primary",
-        secondary: "border-border bg-secondary text-secondary-foreground",
-        outline: "border-border text-foreground",
-        success: "border-transparent bg-emerald-500/15 text-emerald-400",
-        warning: "border-transparent bg-amber-500/15 text-amber-400",
-        danger: "border-transparent bg-rose-500/15 text-rose-400",
+        default: "bg-surface-soft text-ink border border-hairline",
+        secondary: "bg-surface-soft text-charcoal",
+        outline: "border border-hairline text-charcoal",
+        dark: "bg-surface-dark text-canvas",
+        soft: "bg-surface-soft text-charcoal",
       },
     },
     defaultVariants: { variant: "default" },

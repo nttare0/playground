@@ -2,28 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Hexagon, Sparkles } from "lucide-react";
+import { Hexagon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Header({ right }: { right?: React.ReactNode }) {
   const path = usePathname();
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-xl">
-      <div className="flex h-14 items-center gap-4 px-4 md:px-6">
+    <header className="sticky top-0 z-30 h-14 border-b border-hairline bg-canvas/90 backdrop-blur">
+      <div className="mx-auto flex h-full max-w-[1400px] items-center gap-3 px-4 sm:gap-6 sm:px-6">
         <Link href="/" className="flex items-center gap-2">
-          <span className="relative grid h-8 w-8 place-items-center">
-            <Hexagon className="h-8 w-8 text-primary" strokeWidth={1.5} />
-            <Sparkles className="absolute h-3.5 w-3.5 text-primary" />
+          <span className="grid h-7 w-7 place-items-center rounded-md bg-ink text-canvas">
+            <Hexagon className="h-4 w-4" strokeWidth={2} />
           </span>
-          <div className="leading-none">
-            <div className="text-sm font-semibold tracking-tight">Synapse</div>
-            <div className="text-[10px] text-muted-foreground">
-              multi-agent IDE
-            </div>
-          </div>
+          <span className="font-display text-[15px] font-semibold tracking-tight">
+            Synapse
+          </span>
         </Link>
 
-        <nav className="ml-2 flex items-center gap-1">
+        <nav className="flex items-center gap-1">
           <NavLink href="/" active={path === "/"}>
             Workspace
           </NavLink>
@@ -32,7 +28,7 @@ export function Header({ right }: { right?: React.ReactNode }) {
           </NavLink>
         </nav>
 
-        <div className="ml-auto flex items-center gap-3">{right}</div>
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">{right}</div>
       </div>
     </header>
   );
@@ -51,10 +47,10 @@ function NavLink({
     <Link
       href={href}
       className={cn(
-        "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+        "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
         active
-          ? "bg-secondary text-foreground"
-          : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+          ? "bg-surface-soft text-ink"
+          : "text-body hover:bg-surface-soft hover:text-ink",
       )}
     >
       {children}

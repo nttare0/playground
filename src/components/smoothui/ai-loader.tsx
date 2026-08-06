@@ -5,15 +5,13 @@ import { cn } from "@/lib/utils";
 
 export interface AILoaderProps {
   className?: string;
-  color?: string;
   label?: string;
   size?: "sm" | "md";
 }
 
-/** SmoothUI "AI Loader" — three dots that breathe in sequence. */
+/** Three dots that breathe in sequence — ink on canvas. */
 export function AILoader({
   className,
-  color = "#a1a1aa",
   label,
   size = "md",
 }: AILoaderProps) {
@@ -25,8 +23,7 @@ export function AILoader({
         {[0, 1, 2].map((i) => (
           <motion.span
             key={i}
-            className={cn("rounded-full", dot)}
-            style={{ background: color }}
+            className={cn("rounded-full bg-mute", dot)}
             animate={reduce ? {} : { opacity: [0.3, 1, 0.3], scale: [0.8, 1.2, 0.8] }}
             transition={{
               duration: 1.1,
@@ -37,7 +34,7 @@ export function AILoader({
           />
         ))}
       </span>
-      {label && <span className="text-xs text-muted-foreground">{label}</span>}
+      {label && <span className="text-xs text-mute">{label}</span>}
     </span>
   );
 }

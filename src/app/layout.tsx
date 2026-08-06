@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Synapse — Multi-LLM Research & Coding IDE",
   description:
-    "A collaborative workspace where multiple LLMs discuss a task, debate the best approach, and ship code together. With an admin console to manage models and monitor usage.",
+    "A team of LLMs that work together like people in a group — proposing, critiquing, and synthesizing — and ship code into a built-in IDE.",
 };
 
 export default function RootLayout({
@@ -13,17 +13,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
         />
       </head>
       <body className="font-sans antialiased scrollbar-thin">{children}</body>

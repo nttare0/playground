@@ -2,27 +2,35 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+/**
+ * Ollama-style buttons. Every interactive surface is a pill (`rounded-full`).
+ * Primary = pure black; secondary = hairline outline; onDark = white on the
+ * inverted dark surface; ghost = transparent.
+ */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] select-none",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-all focus-ring disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98] select-none",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
+          "bg-ink text-canvas h-9 px-5 text-sm hover:bg-[hsl(0_0%_4%)]",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border",
+          "bg-canvas text-ink border border-hairline-strong h-9 px-5 text-sm hover:bg-surface-soft",
         outline:
-          "border border-border bg-transparent hover:bg-secondary/60 text-foreground",
-        ghost: "hover:bg-secondary/60 text-foreground",
+          "bg-transparent text-ink border border-hairline-strong h-9 px-5 text-sm hover:bg-surface-soft",
+        ghost:
+          "bg-transparent text-charcoal h-9 px-4 text-sm hover:bg-surface-soft hover:text-ink",
+        onDark:
+          "bg-canvas text-ink h-9 px-5 text-sm hover:bg-white/90",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        link: "text-primary underline-offset-4 hover:underline",
+          "bg-ink text-canvas h-9 px-5 text-sm hover:bg-[hsl(0_0%_4%)]",
+        link: "text-ink underline underline-offset-4 h-auto px-0 hover:text-charcoal",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-8 rounded-lg px-3 text-xs",
-        lg: "h-12 rounded-xl px-6 text-base",
-        icon: "h-9 w-9",
+        default: "h-9",
+        sm: "h-8 px-4 text-[13px]",
+        lg: "h-11 px-7 text-[15px]",
+        icon: "h-9 w-9 p-0",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+/** Pill text inputs with hairline borders (Ollama `text-input`). */
 export const Input = React.forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement>
@@ -9,7 +10,7 @@ export const Input = React.forwardRef<
     ref={ref}
     type={type}
     className={cn(
-      "flex h-10 w-full rounded-xl border border-input bg-background/60 px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50",
+      "flex h-10 w-full rounded-full border border-hairline bg-canvas px-4 py-2 text-sm text-ink placeholder:text-mute transition-colors focus-ring hover:border-[hsl(0_0%_83%)] focus:border-ink",
       className,
     )}
     {...props}
@@ -17,6 +18,7 @@ export const Input = React.forwardRef<
 ));
 Input.displayName = "Input";
 
+/** Multi-line fields use the 12px card radius (full pills don't fit multiline). */
 export const Textarea = React.forwardRef<
   HTMLTextAreaElement,
   React.TextareaHTMLAttributes<HTMLTextAreaElement>
@@ -24,7 +26,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "flex min-h-[80px] w-full rounded-xl border border-input bg-background/60 px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+      "flex min-h-[88px] w-full rounded-xl border border-hairline bg-canvas px-4 py-3 text-sm text-ink placeholder:text-mute transition-colors focus-ring focus:border-ink",
       className,
     )}
     {...props}
@@ -32,6 +34,7 @@ export const Textarea = React.forwardRef<
 ));
 Textarea.displayName = "Textarea";
 
+/** Native select styled as a pill. */
 export const Select = React.forwardRef<
   HTMLSelectElement,
   React.SelectHTMLAttributes<HTMLSelectElement>
@@ -39,7 +42,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      "flex h-10 w-full appearance-none rounded-xl border border-input bg-background/60 px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+      "flex h-10 w-full appearance-none rounded-full border border-hairline bg-canvas px-4 py-2 text-sm text-ink transition-colors focus-ring focus:border-ink disabled:opacity-50",
       className,
     )}
     {...props}

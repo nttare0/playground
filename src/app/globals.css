@@ -2,35 +2,53 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Synapse design system — adapted from the Ollama visual language.
+ * Paper-white canvas, pure-black pills, pill geometry (rounded-full) on every
+ * interactive surface, 12px hairline cards, one inverted dark surface per page,
+ * SF Pro Rounded / Nunito display + system sans body + system mono code.
+ */
+
 @layer base {
   :root {
+    /* fonts */
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: ui-rounded, "Nunito", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-    --background: 240 10% 4%;
-    --foreground: 0 0% 98%;
+    /* Ollama grayscale palette (all neutrals → HSL with 0 saturation) */
+    --canvas: 0 0% 100%; /* #ffffff page */
+    --surface-soft: 0 0% 98%; /* #fafafa pills/snippets */
+    --surface-dark: 0 0% 9%; /* #171717 inverted surface */
 
-    --card: 240 8% 7%;
-    --card-foreground: 0 0% 98%;
+    --ink: 0 0% 0%; /* #000000 headlines/buttons */
+    --charcoal: 0 0% 32%; /* #525252 list-item */
+    --body: 0 0% 45%; /* #737373 paragraph */
+    --mute: 0 0% 64%; /* #a3a3a3 caption */
 
-    --primary: 263 70% 66%;
+    /* shadcn-compatible aliases */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --primary: 0 0% 0%; /* black */
     --primary-foreground: 0 0% 100%;
-
-    --secondary: 240 6% 13%;
-    --secondary-foreground: 0 0% 92%;
-
-    --muted: 240 5% 16%;
-    --muted-foreground: 240 5% 60%;
-
-    --accent: 240 6% 14%;
-    --accent-foreground: 0 0% 98%;
-
-    --destructive: 0 72% 55%;
+    --secondary: 0 0% 98%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 45%;
+    --accent: 0 0% 9%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 0% 0%;
     --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 90%; /* #e5e5e5 hairline */
+    --input: 0 0% 83%;
+    --ring: 217 91% 60%; /* focus blue base */
 
-    --border: 240 6% 18%;
-    --input: 240 6% 18%;
-    --ring: 263 70% 66%;
+    /* macOS terminal traffic lights (the only non-neutral colors) */
+    --term-red: #ff5f56;
+    --term-yellow: #ffbd2e;
+    --term-green: #27c93f;
   }
 
   * {
@@ -43,24 +61,24 @@
   }
 
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-    font-feature-settings: "rlig" 1, "calt" 1;
+    background-color: hsl(var(--canvas));
+    color: hsl(var(--ink));
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  /* Ambient gradient backdrop */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(60% 50% at 15% 0%, rgba(139, 92, 246, 0.12), transparent 60%),
-      radial-gradient(50% 40% at 95% 10%, rgba(34, 211, 238, 0.08), transparent 60%),
-      radial-gradient(40% 40% at 50% 100%, rgba(249, 115, 22, 0.06), transparent 60%);
-    pointer-events: none;
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  /* Selection */
+  ::selection {
+    background: hsl(var(--ink));
+    color: hsl(var(--canvas));
   }
 }
 
@@ -81,29 +99,39 @@
     background: transparent;
   }
 
+  /* Inverted dark surface utility (the single "look here" treatment) */
+  .surface-dark {
+    background-color: hsl(var(--surface-dark));
+    color: hsl(var(--canvas));
+  }
+
   .text-balance {
     text-wrap: balance;
   }
 
-  .glass {
-    background-color: hsl(var(--card) / 0.6);
-    backdrop-filter: blur(12px);
+  /* Browser-default translucent blue focus ring */
+  .focus-ring {
+    outline: none;
+  }
+  .focus-ring:focus-visible {
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
   }
 }
 
-/* CodeMirror integration tweaks */
+/* CodeMirror — the IDE editor is the page's single inverted dark surface. */
 .cm-editor {
   height: 100%;
   background: transparent !important;
   font-size: 13px;
 }
 .cm-editor .cm-scroller {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 .cm-editor.cm-focused {
   outline: none !important;
 }
 .cm-gutters {
   background: transparent !important;
-  border-right: 1px solid hsl(var(--border)) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.35) !important;
 }

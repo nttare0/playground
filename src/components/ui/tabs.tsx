@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 interface TabsContextValue {
@@ -38,7 +37,7 @@ export function TabsList({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-1 rounded-xl border border-border bg-secondary/50 p-1",
+        "inline-flex items-center gap-1 rounded-full border border-hairline bg-surface-soft p-1",
         className,
       )}
     >
@@ -63,19 +62,12 @@ export function TabsTrigger({
       type="button"
       onClick={() => ctx.setValue(value)}
       className={cn(
-        "relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-        active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+        "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
+        active ? "bg-ink text-canvas" : "text-charcoal hover:text-ink",
         className,
       )}
     >
-      {active && (
-        <motion.span
-          layoutId="tabs-active"
-          transition={{ type: "spring", stiffness: 500, damping: 35 }}
-          className="absolute inset-0 rounded-lg border border-border bg-card shadow-sm"
-        />
-      )}
-      <span className="relative z-10">{children}</span>
+      {children}
     </button>
   );
 }
@@ -91,14 +83,5 @@ export function TabsContent({
 }) {
   const ctx = React.useContext(TabsContext)!;
   if (ctx.value !== value) return null;
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }

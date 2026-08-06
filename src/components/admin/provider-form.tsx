@@ -15,12 +15,21 @@ const COLORS = [
   "#eab308", "#3b82f6", "#ef4444", "#a855f7", "#14b8a6",
 ];
 
-const TYPE_OPTIONS: { value: ProviderType; label: string; hint: string }[] = [
-  { value: "simulated", label: "Simulated", hint: "No API key — always works" },
-  { value: "claude", label: "Claude (Anthropic)", hint: "Messages API" },
-  { value: "openai", label: "OpenAI", hint: "Chat Completions" },
-  { value: "gemini", label: "Google Gemini", hint: "generateContent" },
-  { value: "openai-compatible", label: "OpenAI-compatible", hint: "Any /v1/chat/completions endpoint" },
+const TYPE_OPTIONS: { value: ProviderType; label: string }[] = [
+  { value: "simulated", label: "Simulated (no key)" },
+  { value: "claude", label: "Claude (Anthropic)" },
+  { value: "openai", label: "OpenAI" },
+  { value: "gemini", label: "Google Gemini" },
+  { value: "openai-compatible", label: "OpenAI-compatible" },
+];
+
+/** Roles frame each model as a person with a job on the team. */
+const ROLES: { id: string; label: string; tagline: string; temp: number }[] = [
+  { id: "architect", label: "Architect", tagline: "Designs robust structure and owns the contract", temp: 0.4 },
+  { id: "critic", label: "Critic", tagline: "Finds edge cases, risks, and weak assumptions", temp: 0.3 },
+  { id: "researcher", label: "Researcher", tagline: "Explores creative, broad approaches first", temp: 0.9 },
+  { id: "engineer", label: "Engineer", tagline: "Turns ideas into clean, working code", temp: 0.5 },
+  { id: "synthesizer", label: "Synthesizer", tagline: "Reconciles the team into one decisive answer", temp: 0.4 },
 ];
 
 export function ProviderForm({
@@ -44,13 +53,11 @@ export function ProviderForm({
   const [tagline, setTagline] = useState("");
   const [temperature, setTemperature] = useState(0.7);
   const [enabled, setEnabled] = useState(true);
+  const [role, setRole] = useState<string>("");
 
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
-  const [testResult, setTestResult] = useState<null | {
-    ok: boolean;
-    msg: string;
-  }>(null);
+  const [testResult, setTestResult] = useState<null | { ok: boolean; msg: string }>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -64,11 +71,19 @@ export function ProviderForm({
     setTagline(provider?.tagline ?? "");
     setTemperature(provider?.temperature ?? 0.7);
     setEnabled(provider?.enabled ?? true);
+    setRole("");
     setError(null);
     setTestResult(null);
   }, [open, provider]);
 
   const needsKey = type !== "simulated";
+
+  function applyRole(r: (typeof ROLES)[number]) {
+    setRole(r.id);
+    setTagline(r.tagline);
+    setTemperature(r.temp);
+    if (!name.trim()) setName(r.label);
+  }
 
   async function save() {
     setSaving(true);
@@ -142,12 +157,36 @@ export function ProviderForm({
     <Modal
       open={open}
       onClose={onClose}
-      title={editing ? "Edit model" : "Add a model"}
-      description="Configure an LLM provider. Simulated needs no key and always works."
+      title={editing ? "Edit team member" : "Add a team member"}
+      description="Each model joins the team with a role. They'll discuss tasks together like people in a group."
       className="max-w-xl"
     >
-      <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1 scrollbar-thin">
-        <div className="grid grid-cols-2 gap-3">
+      <div className="max-h-[68vh] space-y-5 overflow-y-auto pr-1 scrollbar-thin">
+        {/* Role presets */}
+        {!editing && (
+          <div>
+            <Label className="mb-2 block">Pick a role</Label>
+            <div className="flex flex-wrap gap-2">
+              {ROLES.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => applyRole(r)}
+                  className={cn(
+                    "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                    role === r.id
+                      ? "border-ink bg-ink text-canvas"
+                      : "border-hairline bg-canvas text-charcoal hover:border-ink hover:text-ink",
+                  )}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Display name">
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Claude" />
           </Field>
@@ -162,11 +201,15 @@ export function ProviderForm({
           </Field>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <Field label="Role on the team">
+          <Input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="What this person does in the group" />
+        </Field>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Model">
             <Input value={model} onChange={(e) => setModel(e.target.value)} placeholder="gpt-4o" />
           </Field>
-          <Field label={`Temperature (${temperature.toFixed(1)})`}>
+          <Field label={`Temperature — ${temperature.toFixed(1)}`}>
             <input
               type="range"
               min={0}
@@ -174,18 +217,14 @@ export function ProviderForm({
               step={0.1}
               value={temperature}
               onChange={(e) => setTemperature(Number(e.target.value))}
-              className="mt-2.5 w-full accent-[var(--primary)]"
+              className="mt-3 w-full accent-black"
             />
           </Field>
         </div>
 
-        <Field label="Tagline / role">
-          <Input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="Thoughtful senior engineer" />
-        </Field>
-
         {needsKey && (
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={editing ? "API key (leave blank to keep)" : "API key"}>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label={editing ? "API key (blank = keep)" : "API key"}>
               <Input
                 type="password"
                 value={apiKey}
@@ -212,27 +251,19 @@ export function ProviderForm({
                 onClick={() => setColor(c)}
                 className={cn(
                   "h-7 w-7 rounded-full border-2 transition-transform",
-                  color === c ? "scale-110 border-white" : "border-transparent",
+                  color === c ? "scale-110 border-ink" : "border-transparent",
                 )}
                 style={{ background: c }}
                 aria-label={`color ${c}`}
               />
             ))}
-            <input
-              type="color"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-              className="h-7 w-9 cursor-pointer rounded border border-border bg-transparent"
-            />
           </div>
         </Field>
 
-        <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/30 px-3 py-2.5">
+        <div className="flex items-center justify-between rounded-xl border border-hairline bg-surface-soft px-3 py-2.5">
           <div>
-            <p className="text-sm font-medium">Enabled</p>
-            <p className="text-xs text-muted-foreground">
-              Disabled models don't participate in the discussion.
-            </p>
+            <p className="text-sm font-medium text-ink">On the team</p>
+            <p className="text-xs text-body">Off = sits out of discussions.</p>
           </div>
           <Switch checked={enabled} onCheckedChange={setEnabled} />
         </div>
@@ -242,8 +273,8 @@ export function ProviderForm({
             className={cn(
               "flex items-start gap-2 rounded-xl border px-3 py-2 text-xs",
               testResult.ok
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                : "border-rose-500/30 bg-rose-500/10 text-rose-300",
+                ? "border-hairline bg-surface-soft text-ink"
+                : "border-hairline bg-surface-soft text-ink",
             )}
           >
             {testResult.ok ? (
@@ -251,12 +282,12 @@ export function ProviderForm({
             ) : (
               <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             )}
-            <span>{testResult.msg}</span>
+            <span className="text-charcoal">{testResult.msg}</span>
           </div>
         )}
 
         {error && (
-          <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+          <p className="rounded-xl border border-hairline bg-surface-soft px-3 py-2 text-xs text-ink">
             {error}
           </p>
         )}
@@ -264,12 +295,8 @@ export function ProviderForm({
 
       <div className="mt-5 flex items-center justify-between gap-2">
         {needsKey ? (
-          <Button variant="outline" size="sm" onClick={test} disabled={testing}>
-            {testing ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              "Test connection"
-            )}
+          <Button variant="secondary" size="sm" onClick={test} disabled={testing}>
+            {testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Test connection"}
           </Button>
         ) : (
           <span />
@@ -279,7 +306,7 @@ export function ProviderForm({
             Cancel
           </Button>
           <Button onClick={save} disabled={saving || !name.trim()}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : editing ? "Save changes" : "Add model"}
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : editing ? "Save" : "Add to team"}
           </Button>
         </div>
       </div>

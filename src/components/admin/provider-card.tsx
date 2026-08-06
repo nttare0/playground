@@ -15,6 +15,7 @@ export interface ProviderRow extends Provider {
   usage?: UsageStat;
 }
 
+/** A team member card — the "person" with a role + their contribution stats. */
 export function ProviderCard({
   provider,
   onEdit,
@@ -35,42 +36,34 @@ export function ProviderCard({
       layout
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl border border-border bg-card p-4"
+      className="rounded-xl border border-hairline bg-canvas p-5"
     >
       <div className="flex items-start gap-3">
-        <AgentAvatar
-          name={provider.name}
-          color={provider.color}
-          size={44}
-          state={provider.enabled ? "idle" : "idle"}
-        />
+        <AgentAvatar name={provider.name} color={provider.color} size={44} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h3 className="truncate font-semibold">{provider.name}</h3>
-            <Badge
-              variant={provider.enabled ? "success" : "secondary"}
-              className="text-[10px]"
-            >
-              {provider.enabled ? "Active" : "Disabled"}
+            <h3 className="truncate font-display text-[15px] font-semibold">
+              {provider.name}
+            </h3>
+            <Badge variant={provider.enabled ? "dark" : "secondary"} className="text-[10px]">
+              {provider.enabled ? "On the team" : "Off"}
             </Badge>
           </div>
-          <p className="truncate text-xs text-muted-foreground">{provider.tagline}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-            <span className="rounded bg-secondary/60 px-1.5 py-0.5 font-medium uppercase">
+          <p className="truncate text-xs text-body">{provider.tagline}</p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-mute">
+            <span className="rounded-full bg-surface-soft px-1.5 py-0.5 font-medium uppercase">
               {provider.type}
             </span>
             <span className="font-mono">{provider.model}</span>
             {isSim ? (
-              <span className="inline-flex items-center gap-1 text-emerald-400">
-                <Zap className="h-3 w-3" /> no key needed
-              </span>
+              <span className="inline-flex items-center gap-1">· no key needed</span>
             ) : provider.hasKey ? (
-              <span className="inline-flex items-center gap-1 text-emerald-400">
+              <span className="inline-flex items-center gap-1">
                 <KeyRound className="h-3 w-3" /> key set
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-amber-400">
-                <KeyRound className="h-3 w-3" /> no key (will simulate)
+              <span className="inline-flex items-center gap-1">
+                <KeyRound className="h-3 w-3" /> no key · simulates
               </span>
             )}
           </div>
@@ -82,26 +75,22 @@ export function ProviderCard({
         />
       </div>
 
-      <div className="mt-4 grid grid-cols-4 gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat icon={<Zap className="h-3 w-3" />} label="Requests" value={formatNumber(u?.requests ?? 0)} />
         <Stat icon={<Cpu className="h-3 w-3" />} label="Tokens" value={formatNumber((u?.inputTokens ?? 0) + (u?.outputTokens ?? 0))} />
-        <Stat icon={<Coins className="h-3 w-3" />} label="Est. cost" value={`$${(u?.costUsd ?? 0).toFixed(3)}`} />
+        <Stat icon={<Coins className="h-3 w-3" />} label="Cost" value={`$${(u?.costUsd ?? 0).toFixed(3)}`} />
         <Stat icon={<span>·</span>} label="Last used" value={u?.lastUsed ? timeAgo(u.lastUsed) : "—"} />
       </div>
 
       <div className="mt-4 flex items-center justify-end gap-2">
         {confirming ? (
           <>
-            <span className="text-xs text-muted-foreground">Delete?</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setConfirming(false)}
-            >
-              No
+            <span className="text-xs text-mute">Remove from team?</span>
+            <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
+              Cancel
             </Button>
             <Button variant="destructive" size="sm" onClick={onDelete}>
-              Yes, delete
+              Remove
             </Button>
           </>
         ) : (
@@ -112,7 +101,7 @@ export function ProviderCard({
             <Button
               variant="ghost"
               size="sm"
-              className="text-rose-400 hover:bg-rose-500/10"
+              className="text-charcoal hover:bg-surface-soft"
               onClick={() => setConfirming(true)}
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -134,12 +123,12 @@ function Stat({
   value: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-secondary/30 px-2.5 py-2">
-      <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground">
+    <div className="rounded-lg border border-hairline bg-surface-soft px-2.5 py-2">
+      <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-mute">
         {icon}
         {label}
       </div>
-      <div className="mt-0.5 truncate text-sm font-semibold tabular-nums">
+      <div className="mt-0.5 truncate text-sm font-semibold tabular-nums text-ink">
         {value}
       </div>
     </div>

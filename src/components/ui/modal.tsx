@@ -14,6 +14,7 @@ export interface ModalProps {
   className?: string;
 }
 
+/** Light, hairline-edged dialog (12px), no drop shadow. */
 export function Modal({
   open,
   onClose,
@@ -36,38 +37,38 @@ export function Modal({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 py-10 sm:items-center">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/40"
           />
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.97 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 320, damping: 30 }}
             className={cn(
-              "relative z-10 w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl",
+              "relative z-10 w-full max-w-lg rounded-xl border border-hairline bg-canvas p-6",
               className,
             )}
           >
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 {title && (
-                  <h2 className="text-lg font-semibold leading-none tracking-tight">
+                  <h2 className="font-display text-heading-md font-semibold tracking-tight">
                     {title}
                   </h2>
                 )}
                 {description && (
-                  <p className="text-sm text-muted-foreground">{description}</p>
+                  <p className="text-sm text-body">{description}</p>
                 )}
               </div>
               <button
                 onClick={onClose}
-                className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                className="rounded-full p-1.5 text-mute transition-colors hover:bg-surface-soft hover:text-ink"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" />

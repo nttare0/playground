@@ -13,7 +13,16 @@ The UI is built from a faithful, in-repo **SmoothUI**-style component library
 (`src/components/smoothui/*`) — animated AI chat surfaces (`AIConversation`,
 `AIMessage`, `AIPromptInput`, `AgentAvatar`, `AIReasoning`, `AILoader`,
 `AIContextMeter`, `AITaskList`, `AIDiff`) built on **Motion**, **lucide-react**
-and **Tailwind**, matching the SmoothUI component APIs and design language.
+and **Tailwind**, matching the SmoothUI component APIs.
+
+The visual design language follows the **Ollama** aesthetic: a paper-white
+canvas end-to-end, pure-black pill CTAs (`rounded-full`) on every interactive
+surface, 12px hairline cards (`rounded-xl`, 1px `#e5e5e5`) with zero drop
+shadows, SF Pro Rounded / **Nunito** display headings over a system-sans body
+and `ui-monospace` code, and exactly **one inverted dark surface per page**
+(the IDE editor on the workspace, the primary metric card on admin). It's fully
+responsive — a three-pane IDE layout on desktop collapses to tabbed
+Discussion / IDE / Team views on tablet and mobile.
 
 ---
 

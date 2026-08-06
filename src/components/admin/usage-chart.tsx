@@ -11,7 +11,7 @@ export interface UsageRow {
   costUsd: number;
 }
 
-/** Horizontal bar chart of per-provider request share. */
+/** Neutral horizontal bars — ink fills on hairline tracks. */
 export function UsageBars({
   rows,
   metric,
@@ -22,6 +22,14 @@ export function UsageBars({
   const max = Math.max(1, ...rows.map((r) => r[metric]));
   const sorted = [...rows].sort((a, b) => b[metric] - a[metric]);
 
+  if (sorted.every((r) => r[metric] === 0)) {
+    return (
+      <p className="py-6 text-center text-xs text-mute">
+        No usage yet — run a task in the workspace.
+      </p>
+    );
+  }
+
   return (
     <div className="space-y-3">
       {sorted.map((r) => {
@@ -29,23 +37,20 @@ export function UsageBars({
         return (
           <div key={r.id}>
             <div className="mb-1 flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 font-medium">
+              <span className="flex items-center gap-1.5 font-medium text-ink">
                 <span
-                  className="h-2.5 w-2.5 rounded-sm"
+                  className="h-2 w-2 rounded-full"
                   style={{ background: r.color }}
                 />
                 {r.name}
               </span>
-              <span className="tabular-nums text-muted-foreground">
-                {metric === "costUsd"
-                  ? `$${r.costUsd.toFixed(4)}`
-                  : r.requests}
+              <span className="tabular-nums text-mute">
+                {metric === "costUsd" ? `$${r.costUsd.toFixed(4)}` : r.requests}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-soft">
               <motion.div
-                className={cn("h-full rounded-full")}
-                style={{ background: r.color }}
+                className={cn("h-full rounded-full bg-ink")}
                 initial={{ width: 0 }}
                 animate={{ width: `${pct}%` }}
                 transition={{ type: "spring", stiffness: 90, damping: 18 }}

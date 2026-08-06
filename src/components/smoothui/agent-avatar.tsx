@@ -6,17 +6,18 @@ import { cn } from "@/lib/utils";
 
 export interface AgentAvatarProps {
   name: string;
-  color: string;
+  /** Tiny identity accent — kept at the smallest scale per the restraint rule. */
+  color?: string;
   state?: AIState;
   size?: number;
   className?: string;
-  /** Render the orb variant (concentric pulsing) instead of the initial. */
   orb?: boolean;
 }
 
 /**
- * SmoothUI "Agent Avatar" — a colored identity mark that comes alive while its
- * owner is thinking or streaming: a breathing halo + orbiting dot.
+ * A "person" in the team — an inverted-dark circle with a white initial and a
+ * subtle identity dot. Comes alive with an ink halo + orbiting dot while its
+ * owner is thinking or streaming.
  */
 export function AgentAvatar({
   name,
@@ -24,7 +25,6 @@ export function AgentAvatar({
   state = "idle",
   size = 40,
   className,
-  orb = false,
 }: AgentAvatarProps) {
   const reduce = useReducedMotion();
   const { active, speed } = getAIStateMotion(state);
@@ -35,95 +35,46 @@ export function AgentAvatar({
       className={cn("relative shrink-0", className)}
       style={{ width: size, height: size }}
     >
-      {/* Active halo */}
       {active && !reduce && (
         <motion.span
-          className="absolute inset-0 rounded-full"
-          style={{ border: `2px solid ${color}` }}
-          animate={{ scale: [1, 1.35], opacity: [0.6, 0] }}
-          transition={{
-            duration: 1.4 / speed,
-            repeat: Infinity,
-            ease: "easeOut",
-          }}
+          className="absolute inset-0 rounded-full border border-ink"
+          animate={{ scale: [1, 1.4], opacity: [0.5, 0] }}
+          transition={{ duration: 1.4 / speed, repeat: Infinity, ease: "easeOut" }}
         />
       )}
 
       <motion.div
-        className="relative grid h-full w-full place-items-center overflow-hidden rounded-full font-semibold text-white shadow-inner"
-        style={{
-          background: `radial-gradient(120% 120% at 30% 20%, ${color}, ${shade(color, -30)})`,
-          boxShadow: active
-            ? `0 0 0 2px ${color}55, 0 6px 18px ${color}40`
-            : "inset 0 0 12px rgba(0,0,0,0.25)",
-        }}
-        animate={
-          active && !reduce
-            ? { scale: [1, 1.04, 1] }
-            : { scale: 1 }
-        }
+        className="relative grid h-full w-full place-items-center overflow-hidden rounded-full font-display font-semibold text-canvas"
+        style={{ backgroundColor: "hsl(var(--surface-dark))" }}
+        animate={active && !reduce ? { scale: [1, 1.04, 1] } : { scale: 1 }}
         transition={{
           duration: 1.6 / speed,
           repeat: active ? Infinity : 0,
           ease: "easeInOut",
         }}
       >
-        {/* Orbiting dot while active */}
-        {active && !reduce && (
-          <motion.span
-            className="absolute h-1.5 w-1.5 rounded-full bg-white"
-            style={{ top: "50%", left: "50%" }}
-            animate={{ rotate: 360 }}
-            transition={{ duration: 2.2 / speed, repeat: Infinity, ease: "linear" }}
-          >
-            <span
-              className="absolute block h-1.5 w-1.5 rounded-full bg-white"
-              style={{ transform: `translateX(${size / 2 - 3}px)` }}
-            />
-          </motion.span>
+        <span style={{ fontSize: size * 0.4 }}>{initial}</span>
+
+        {color && (
+          <span
+            className="absolute bottom-0 right-0 rounded-full border border-canvas"
+            style={{
+              width: Math.max(7, size * 0.22),
+              height: Math.max(7, size * 0.22),
+              backgroundColor: color,
+            }}
+          />
         )}
 
-        {orb ? (
-          <Orb color={color} active={active} reduce={reduce} />
-        ) : (
-          <span style={{ fontSize: size * 0.4 }}>{initial}</span>
+        {active && !reduce && (
+          <motion.span
+            className="absolute left-1/2 top-1/2 h-1 w-1 rounded-full bg-canvas"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 2.4 / speed, repeat: Infinity, ease: "linear" }}
+            style={{ transformOrigin: `0 ${size / 2 - 2}px` }}
+          />
         )}
       </motion.div>
     </div>
   );
-}
-
-function Orb({
-  color,
-  active,
-  reduce,
-}: {
-  color: string;
-  active: boolean;
-  reduce: boolean | null;
-}) {
-  return (
-    <motion.div
-      className="h-1/2 w-1/2 rounded-full bg-white/90"
-      animate={
-        active && !reduce
-          ? { scale: [1, 0.7, 1], borderRadius: ["50%", "40% 60% 60% 40%", "50%"] }
-          : { scale: 1 }
-      }
-      transition={{ duration: 1.4, repeat: active ? Infinity : 0, ease: "easeInOut" }}
-      style={{ boxShadow: `0 0 12px ${color}` }}
-    />
-  );
-}
-
-/** Darken/lighten a hex color by an integer percent (negative = darker). */
-function shade(hex: string, percent: number): string {
-  const n = hex.replace("#", "");
-  if (n.length !== 6) return hex;
-  const num = parseInt(n, 16);
-  const amt = Math.round(2.55 * percent);
-  const r = Math.max(0, Math.min(255, (num >> 16) + amt));
-  const g = Math.max(0, Math.min(255, ((num >> 8) & 0xff) + amt));
-  const b = Math.max(0, Math.min(255, (num & 0xff) + amt));
-  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
 }

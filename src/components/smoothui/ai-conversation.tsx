@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 
 export interface AIConversationProps {
   children: React.ReactNode;
-  /** Change this whenever content grows so we can re-pin to the bottom. */
   contentKey?: React.DependencyList;
   className?: string;
 }
@@ -15,9 +14,8 @@ export interface AIConversationProps {
 const PIN_THRESHOLD = 48;
 
 /**
- * SmoothUI "AI Conversation" — a thread scroll container that follows the
- * bottom only while the reader is already there, and offers a jump-to-latest
- * pill the moment they scroll up.
+ * Thread scroll container — follows the bottom only while the reader is there,
+ * and offers a jump-to-latest pill the moment they scroll up.
  */
 export function AIConversation({
   children,
@@ -52,21 +50,17 @@ export function AIConversation({
     setShowJump(!atBottom);
   }, [isAtBottom]);
 
-  // Pin on content growth via a ResizeObserver — never flashes old position.
   React.useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
-      if (pinned) {
-        el.scrollTop = el.scrollHeight; // instant during layout
-      }
+      if (pinned) el.scrollTop = el.scrollHeight;
     });
     ro.observe(el);
     for (const node of Array.from(el.children)) ro.observe(node);
     return () => ro.disconnect();
   }, [pinned, contentKey]);
 
-  // Re-evaluate when content changes.
   React.useEffect(() => {
     if (pinned) scrollToBottom("auto");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -77,7 +71,7 @@ export function AIConversation({
       <div
         ref={ref}
         onScroll={onScroll}
-        className="h-full overflow-y-auto overscroll-contain"
+        className="h-full overflow-y-auto overscroll-contain scrollbar-thin"
       >
         {children}
       </div>
@@ -90,7 +84,7 @@ export function AIConversation({
             exit={{ opacity: 0, y: 8, scale: 0.9 }}
             transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 30 }}
             onClick={() => scrollToBottom("smooth")}
-            className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-border bg-card/90 px-3 py-1.5 text-xs font-medium text-foreground shadow-lg backdrop-blur hover:bg-card"
+            className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-canvas hover:bg-[hsl(0_0%_4%)]"
           >
             <ArrowDown className="h-3.5 w-3.5" />
             Jump to latest

@@ -1,13 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Bot, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { AgentAvatar } from "@/components/smoothui/agent-avatar";
-import { Badge } from "@/components/ui/badge";
 import { useChat } from "@/store/chat";
 import { cn } from "@/lib/utils";
 
+/** The team roster — the "people" who collaborate on each task. */
 export function AgentsPanel() {
   const providers = useChat((s) => s.providers);
   const loading = useChat((s) => s.providersLoading);
@@ -20,24 +20,21 @@ export function AgentsPanel() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-2">
-          <Bot className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold">Agents</h2>
-          <Badge variant="secondary" className="text-[10px]">
-            {enabled.length} active
-          </Badge>
-        </div>
+      <div className="flex items-baseline justify-between px-4 py-3">
+        <h2 className="font-display text-sm font-semibold">The team</h2>
+        <span className="text-xs text-mute">
+          {enabled.length} {enabled.length === 1 ? "member" : "members"}
+        </span>
       </div>
 
       {phaseLabel && isStreaming && (
-        <div className="mx-4 mb-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2">
+        <div className="mx-4 mb-2 rounded-full border border-hairline bg-surface-soft px-3 py-1.5">
           <div className="flex items-center gap-2 text-xs">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ink opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-ink" />
             </span>
-            <span className="font-medium text-primary">{phaseLabel}</span>
+            <span className="font-medium text-ink">{phaseLabel}</span>
           </div>
         </div>
       )}
@@ -57,8 +54,8 @@ export function AgentsPanel() {
                   className={cn(
                     "flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors",
                     isActive
-                      ? "border-primary/40 bg-primary/10"
-                      : "border-transparent hover:bg-secondary/50",
+                      ? "border-ink bg-surface-soft"
+                      : "border-transparent hover:bg-surface-soft",
                   )}
                 >
                   <AgentAvatar
@@ -69,15 +66,11 @@ export function AgentsPanel() {
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-medium">{p.name}</span>
-                      <span
-                        className="rounded px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide"
-                        style={{ background: `${p.color}22`, color: p.color }}
-                      >
-                        {p.type}
+                      <span className="truncate font-display text-sm font-semibold">
+                        {p.name}
                       </span>
                     </div>
-                    <p className="truncate text-xs text-muted-foreground">
+                    <p className="truncate text-xs text-body">
                       {isActive ? "contributing…" : p.tagline}
                     </p>
                   </div>
@@ -87,9 +80,9 @@ export function AgentsPanel() {
           </AnimatePresence>
 
           {disabled.length > 0 && (
-            <div className="mt-3 border-t border-border/60 pt-3">
-              <p className="px-1 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">
-                Disabled
+            <div className="mt-3 border-t border-hairline pt-3">
+              <p className="px-1 pb-1 text-[10px] uppercase tracking-wide text-mute">
+                Off the team
               </p>
               {disabled.map((p) => (
                 <div
@@ -104,16 +97,14 @@ export function AgentsPanel() {
           )}
         </div>
 
-        {loading && (
-          <p className="px-2 py-4 text-xs text-muted-foreground">Loading agents…</p>
-        )}
+        {loading && <p className="px-2 py-4 text-xs text-mute">Loading…</p>}
 
         <Link
           href="/admin"
-          className="mt-4 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-border px-3 py-2 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          className="mt-4 flex items-center justify-center gap-1.5 rounded-full border border-dashed border-hairline-strong px-3 py-2 text-xs font-medium text-body transition-colors hover:border-ink hover:text-ink"
         >
           <Plus className="h-3.5 w-3.5" />
-          Manage models in Admin
+          Manage the team
         </Link>
       </div>
     </div>
